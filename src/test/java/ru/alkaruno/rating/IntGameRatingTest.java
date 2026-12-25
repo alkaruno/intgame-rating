@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class IntGameRatingTest {
 
@@ -18,7 +18,7 @@ class IntGameRatingTest {
     @ParameterizedTest
     @CsvSource(value = {"1,80", "2,78", "3,76", "4,74", "5,73", "6,72", "7,71", "77,1", "78,0", "80,0"})
     public void testGetPoints(int place, int points) {
-        assertEquals(points, rating.getPoints(place));
+        assertThat(rating.getPoints(place)).isEqualTo(points);
     }
 
     @ParameterizedTest
@@ -29,12 +29,13 @@ class IntGameRatingTest {
     public void testGetPlaces(String pointsStr, String placesStr) {
         var points = Arrays.stream(StringUtils.split(pointsStr, " ")).map(BigDecimal::new).toList();
         var places = List.of(StringUtils.split(placesStr, " "));
-        assertEquals(places, rating.getPlaces(points));
+        assertThat(rating.getPlaces(points)).isEqualTo(places);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"Грозный", "г Грозный", "г. Грозный", "г.Грозный"})
     public void testCityPattern(String value) {
-        assertEquals("Грозный", rating.getCity(value));
+        assertThat(rating.getCity(value)).isEqualTo("Грозный");
     }
+
 }

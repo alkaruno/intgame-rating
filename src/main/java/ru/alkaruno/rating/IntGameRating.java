@@ -45,8 +45,13 @@ public class IntGameRating {
     public void run() {
 
         Map<String, Team> data = new HashMap<>();
+        List<String> filenames = getFilenames();
+        List<String> possibleDuplicates = new ArrayList<>();
 
-        forEach(getFilenames(), (filename, gameIndex) -> {
+        for (int gameIndex = 0; gameIndex < filenames.size(); gameIndex++) {
+            String filename = filenames.get(gameIndex);
+            boolean isLastGame = (gameIndex == filenames.size() - 1);
+
             List<Pair<Team, Result>> gameResults = new ArrayList<>();
             int placeColumnNumber = 0;
             for (Row row : getSheetRows(filename)) {
@@ -65,7 +70,8 @@ public class IntGameRating {
                     continue;
                 }
 
-                int correctAnswers = Integer.parseInt(row.getCellText(row.getCellCount() == 50 ? 12 : 14));
+                String answersColumnCount = row.getCellText(row.getCellCount() == 52 ? 14 : 12);
+                int correctAnswers = Integer.parseInt(answersColumnCount);
                 if (correctAnswers == 0) {
                     continue;
                 }
@@ -105,8 +111,8 @@ public class IntGameRating {
                 String key = fullName.toLowerCase();
                 Result result = new Result(gameResult.getCorrectAnswers(), new BigDecimal(points), place);
 
-                if (gameIndex == 7 && !data.containsKey(key)) {
-                    System.out.println(fullName);
+                if (isLastGame && !data.containsKey(key)) {
+                    possibleDuplicates.add(fullName);
                 }
 
                 Team t = data.computeIfAbsent(key, s -> new Team(team.getName(), team.getCity()));
@@ -115,7 +121,10 @@ public class IntGameRating {
             }
 
             writeGameResult(gameIndex + 1, gameResults);
-        });
+        }
+
+        System.out.println("Команды с единственной игрой в последней игре, возможно, дубликаты:");
+        possibleDuplicates.forEach(System.out::println);
 
         for (Map.Entry<String, Team> entry : data.entrySet()) {
             Team team = entry.getValue();
