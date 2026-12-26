@@ -262,30 +262,26 @@ public class IntGameRating {
     }
 
     List<String> getPlaces(List<BigDecimal> points) {
-        assert points != null && !points.isEmpty();
-        List<String> result = new ArrayList<>(points.size());
-
-        int start = 0;
-        BigDecimal blockValue = points.getFirst();
-        int size = points.size();
-
-        for (int index = 1; index <= size; index++) {
-            BigDecimal value = index < size ? points.get(index) : BigDecimal.valueOf(-1);
-            if (!value.equals(blockValue)) {
-                if (index - start == 1) {
-                    result.add("%d".formatted(index));
-                } else {
-                    String place = "%d-%d".formatted(start + 1, index);
-                    for (int j = start; j < index; j++) {
-                        result.add(place);
-                    }
-                }
-                start = index;
-                blockValue = value;
-            }
+        if (points == null || points.isEmpty()) {
+            return List.of();
         }
 
-        return result;
+        List<String> places = new ArrayList<>(points.size());
+
+        int i = 0;
+        while (i < points.size()) {
+            int j = i;
+            while (j < points.size() && points.get(j).compareTo(points.get(i)) == 0) {
+                j++;
+            }
+            String place = (i + 1 == j) ? String.valueOf(i + 1) : (i + 1) + "-" + j;
+            for (int k = i; k < j; k++) {
+                places.add(place);
+            }
+            i = j;
+        }
+
+        return places;
     }
 
     private boolean isTopPlace(String place) {
